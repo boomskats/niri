@@ -1576,12 +1576,15 @@ impl<W: LayoutElement> Monitor<W> {
     }
 
     pub fn resize_edges_under(&self, pos_within_output: Point<f64, Logical>) -> Option<ResizeEdge> {
-        if self.overview_progress.is_some() {
-            return None;
-        }
-
         let (ws, geo) = self.workspace_under(pos_within_output)?;
-        ws.resize_edges_under(pos_within_output - geo.loc)
+
+        if self.overview_progress.is_some() {
+            let zoom = self.overview_zoom();
+            let pos_within_workspace = (pos_within_output - geo.loc).downscale(zoom);
+            ws.resize_edges_under(pos_within_workspace)
+        } else {
+            ws.resize_edges_under(pos_within_output - geo.loc)
+        }
     }
 
     pub(super) fn insert_position(

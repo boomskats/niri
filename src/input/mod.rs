@@ -2822,7 +2822,11 @@ impl State {
 
             let is_overview_open = self.niri.layout.is_overview_open();
 
-            if is_overview_open && !pointer.is_grabbed() && button == Some(MouseButton::Right) {
+            if is_overview_open
+                && !pointer.is_grabbed()
+                && button == Some(MouseButton::Right)
+                && !mod_down
+            {
                 if let Some((output, ws)) = self.niri.workspace_under_cursor(true) {
                     let ws_id = ws.id();
                     let ws_idx = self.niri.layout.find_workspace_by_id(ws_id).unwrap().0;
@@ -2984,7 +2988,12 @@ impl State {
                                 button: button_code,
                                 location,
                             };
-                            let grab = ResizeGrab::new(start_data, window.clone());
+                            let scale = if is_overview_open {
+                                self.niri.layout.overview_zoom()
+                            } else {
+                                1.
+                            };
+                            let grab = ResizeGrab::new(start_data, window.clone(), scale);
                             pointer.set_grab(self, grab, serial, Focus::Clear);
                             self.niri
                                 .cursor_manager

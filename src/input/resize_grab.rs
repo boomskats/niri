@@ -13,11 +13,16 @@ use crate::niri::State;
 pub struct ResizeGrab {
     start_data: PointerGrabStartData<State>,
     window: Window,
+    scale: f64,
 }
 
 impl ResizeGrab {
-    pub fn new(start_data: PointerGrabStartData<State>, window: Window) -> Self {
-        Self { start_data, window }
+    pub fn new(start_data: PointerGrabStartData<State>, window: Window, scale: f64) -> Self {
+        Self {
+            start_data,
+            window,
+            scale,
+        }
     }
 
     fn on_ungrab(&mut self, state: &mut State) {
@@ -41,7 +46,7 @@ impl PointerGrab<State> for ResizeGrab {
         handle.motion(data, None, event);
 
         if self.window.alive() {
-            let delta = event.location - self.start_data.location;
+            let delta = (event.location - self.start_data.location).downscale(self.scale);
             let ongoing = data
                 .niri
                 .layout
